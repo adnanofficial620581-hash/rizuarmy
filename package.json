@@ -1,0 +1,19 @@
+{
+  "name": "rixuu-army",
+  "version": "1.0.0",
+  "private": true,
+  "description": "rixuu army - Free Fire 4v4 tournament platform (user panel + owner admin panel)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/e2e.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}
