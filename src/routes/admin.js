@@ -227,9 +227,6 @@ router.get('/users/:id', (req, res) => {
   const u = get('SELECT * FROM users WHERE id = ?', id);
   if (!u) throw new HttpError(404, 'User not found');
   const team = get('SELECT t.* FROM team_members tm JOIN teams t ON t.id = tm.team_id WHERE tm.user_id = ?', id) || null;
-  const teamMembers = team
-    ? all('SELECT u.id, u.user_code_dummy_dummy AS x FROM users u WHERE 1 = 0', [])
-    : [];
   const members = team
     ? all('SELECT u.id, u.user_id AS user_code, u.player_name, u.ff_uid, u.name FROM team_members tm JOIN users u ON u.id = tm.user_id WHERE tm.team_id = ?', team.id)
     : [];
@@ -429,8 +426,6 @@ router.post('/registrations/:id/approve', (req, res) => {
     if (!verified) {
       throw new HttpError(400, 'Payment must be verified first. Verify the payment proof before approving this registration.');
     }
-    // Registration is approved automatically when its payment is verified; nothing else to do.
-    run("UPDATE registrations SET status = 'approved', reviewed_at = ?, reviewed_by = ? WHERE id = ?", nowIso(), req.admin.id, id);
   }
   const approvedCount = get("SELECT COUNT(*) AS c FROM registrations WHERE tournament_id = ? AND status = 'approved' AND id <> ?", t.id, id).c;
   if (approvedCount >= t.max_teams) throw new HttpError(400, 'Tournament is already full');
