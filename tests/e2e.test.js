@@ -166,8 +166,8 @@ test('rixuu army: full user + owner admin tournament lifecycle over HTTP', async
     ok(again, 403, 'second admin setup forbidden');
 
     ok(await anon.post('/api/admin/login', { username: 'owner', password: 'WrongPassword1' }), 401, 'wrong admin password');
-    ok(await anon.post('/api/admin/login', { username: 'owner', password: 'OwnerPass!2026' }), 200, 'admin login');
-    const me = ok(await anon.get('/api/admin/me'), 200, 'admin me');
+    ok(await admin.post('/api/admin/login', { username: 'owner', password: 'OwnerPass!2026' }), 200, 'admin login');
+    const me = ok(await admin.get('/api/admin/me'), 200, 'admin me');
     assert.equal(me.admin.username, 'owner');
 
     ok(await anon.get('/api/admin/dashboard'), 401, 'admin dashboard requires auth');
@@ -228,7 +228,7 @@ test('rixuu army: full user + owner admin tournament lifecycle over HTTP', async
     ok(
       await anon.post('/api/auth/register', { ...players[0].body, email: 'fresh@example.com' }),
       409,
-      'duplicate Free Fire UID? no — duplicate email'
+      'duplicate Free Fire UID rejected'
     );
     // duplicate email
     ok(await anon.post('/api/auth/register', { ...players[0].body }), 409, 'duplicate email rejected');

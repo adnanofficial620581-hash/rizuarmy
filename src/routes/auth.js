@@ -33,6 +33,8 @@ router.post('/auth/register', (req, res) => {
 
   const existing = get('SELECT id FROM users WHERE email = ?', email);
   if (existing) throw new HttpError(409, 'An account with this email already exists');
+  const ffTaken = get('SELECT id FROM users WHERE lower(ff_uid) = lower(?)', ffUid);
+  if (ffTaken) throw new HttpError(409, 'This Free Fire UID is already linked to another account');
 
   let userId;
   const created = tx(() => {
@@ -97,6 +99,8 @@ router.patch('/me/profile', requireUser, (req, res) => {
   if (!/^[0-9A-Za-z_-]+$/.test(ffUid)) throw new HttpError(400, 'Free Fire UID should contain only letters and numbers');
   const upiId = optionalString(body.upi_id ?? req.user.upi_id, 'UPI ID', { max: 80 });
   if (upiId && !isUpiId(upiId)) throw new HttpError(400, 'UPI ID looks invalid (example: name@bank)');
+  const ffTaken = get('SELECT id FROM users WHERE lower(ff_uid) = lower(?) AND id != ?', ffUid, req.user.id);
+  if (ffTaken) throw new HttpError(409, 'This Free Fire UID is already linked to another account');
 
   run(
     'UPDATE users SET name = ?, phone = ?, player_name = ?, ff_uid = ?, upi_id = ? WHERE id = ?',
