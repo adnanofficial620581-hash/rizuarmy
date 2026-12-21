@@ -723,15 +723,17 @@ router.post('/withdrawals', requireUser, (req, res) => {
   if (balance.available <= 0) throw new HttpError(400, 'You have no approved prize balance available to withdraw');
   if (amount > balance.available) throw new HttpError(400, `You can withdraw up to ₹${balance.available}`);
 
+  let withdrawalId = 0;
   tx(() => {
     const r = run(
       "INSERT INTO withdrawals (user_id, amount, method, upi_id, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
       req.user.id, amount, method, upiId, nowIso()
     );
+    withdrawalId = r.lastId;
     notify(req.user.id, 'Withdrawal request submitted', `Your withdrawal request of ₹${amount} is pending admin review.`, 'withdrawal');
     return r.lastId;
   });
-  res.status(201).json({ ok: true, withdrawal: get('SELECT * FROM withdrawals WHERE id = last_insert_rowid()') });
+  res.status(201).json({ ok: true, withdrawal: get('SELECT * FROM withdrawals WHERE id = ?', withdrawalId) });
 });
 
 export default router;
