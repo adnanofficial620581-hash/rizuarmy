@@ -393,7 +393,9 @@ test('rixuu army: full user + owner admin tournament lifecycle over HTTP', async
 
     ok(await anon.get(`/api/uploads/${paymentShotFile}`), 404, 'anonymous cannot view payment screenshot');
     ok(await users[5].get(`/api/uploads/${paymentShotFile}`), 404, 'other team cannot view payment screenshot');
-    ok(await users[1].get('/api/uploads/../../rixuu.db'), 404, 'path traversal blocked');
+    ok(await users[1].get('/api/uploads/..%2F..%2Frixuu.db'), 404, 'encoded path traversal blocked');
+    ok(await users[1].get('/api/uploads/..%5C..%5Crixuu.db'), 404, 'backslash traversal blocked');
+    ok(await users[1].get(`/api/uploads/${encodeURIComponent(paymentShotFile)}/extra`), 404, 'nested upload path blocked');
     const teamView = await users[2].get(`/api/uploads/${paymentShotFile}`);
     ok(teamView, 200, 'teammate can view payment screenshot');
     const adminView = await admin.get(`/api/uploads/${paymentShotFile}`);
