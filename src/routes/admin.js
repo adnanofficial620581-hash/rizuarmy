@@ -781,7 +781,9 @@ router.post('/prizes/:id/approve', (req, res) => {
   if (!p) throw new HttpError(404, 'Prize not found');
   if (p.status !== 'pending') throw new HttpError(400, `This prize is already ${p.status}`);
   const note = optionalString((req.body || {}).note, 'Note', { max: 300 });
-  run("UPDATE prizes SET status = 'approved', note = CASE WHEN ? <> '' THEN ? ELSE note END, approved_at = ?, approved_by = ? WHERE id = ?", note, note, nowIso(), req.admin.id, id);
+  const existingNote = String(p.note || '').trim();
+  const finalNote = note ? (existingNote ? `${existingNote} — ${note}` : note) : existingNote;
+  run("UPDATE prizes SET status = 'approved', note = ?, approved_at = ?, approved_by = ? WHERE id = ?", finalNote, nowIso(), req.admin.id, id);
   const t = get('SELECT title FROM tournaments WHERE id = ?', p.tournament_id);
   notify(p.user_id, 'Prize approved 💰', `Your ₹${p.amount} prize for "${t.title}" is approved and now available in your Withdrawals balance.`, 'prize');
   logAct(req, 'prize.approve', `Approved prize #${id} of ₹${p.amount}`);
@@ -794,7 +796,9 @@ router.post('/prizes/:id/reject', (req, res) => {
   if (!p) throw new HttpError(404, 'Prize not found');
   if (p.status !== 'pending') throw new HttpError(400, `This prize is already ${p.status}`);
   const note = optionalString((req.body || {}).note, 'Reason', { max: 300 }) || 'Rejected by admin';
-  run("UPDATE prizes SET status = 'rejected', note = ?, approved_at = ?, approved_by = ? WHERE id = ?", note, nowIso(), req.admin.id, id);
+  const priorNote = String(p.note || '').trim();
+  const finalNote = priorNote ? `${priorNote} — ${note}` : note;
+  run("UPDATE prizes SET status = 'rejected', note = ?, approved_at = ?, approved_by = ? WHERE id = ?", finalNote, nowIso(), req.admin.id, id);
   notify(p.user_id, 'Prize rejected', `Your prize entry for "${(get('SELECT title FROM tournaments WHERE id = ?', p.tournament_id) || {}).title}" was rejected. Reason: ${note}`, 'prize');
   logAct(req, 'prize.reject', `Rejected prize #${id}: ${note}`);
   res.json({ ok: true });
