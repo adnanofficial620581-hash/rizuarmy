@@ -597,8 +597,6 @@ test('rixuu army: full user + owner admin tournament lifecycle over HTTP', async
     // Withdrawal request validations
     ok(await users[1].post('/api/withdrawals', { amount: 50, method: 'UPI', upi_id: 'alpha@upi' }), 400, 'below minimum withdrawal rejected');
     ok(await users[1].post('/api/withdrawals', { amount: 1300, method: 'UPI', upi_id: 'alpha@upi' }), 400, 'over available balance rejected');
-    ok(await users[1].post('/api/withdrawals', { amount: 900, method: 'UPI', upi_id: 'alpha@upi' }), 400, '900 exceeds balance only after 500 committed below');
-    ok(await users[1].get('/api/withdrawals'), 200, 'no bogus pending withdrawal created');
     const stateAfterRejects = ok(await users[1].get('/api/withdrawals'), 200, 'state after rejected requests');
     assert.equal(stateAfterRejects.withdrawals.length, 0);
     assert.equal(stateAfterRejects.balance.available, 1200);
