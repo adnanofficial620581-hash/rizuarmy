@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe7a8"/>
+      <stop offset=".45" stop-color="#f2b53c"/>
+      <stop offset="1" stop-color="#a96a16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".68">
+      <stop offset="0" stop-color="#f2b53c" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#f2b53c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M64 6 L112 22 V62 C112 92 88 112 64 122 C40 112 16 92 16 62 V22 Z" fill="#120c07" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M64 18 L100 30 V61 C100 84 82 100 64 108 C46 100 28 84 28 61 V30 Z" fill="url(#glow)" stroke="#5a3c1c" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="56" r="21" fill="none" stroke="url(#gold)" stroke-width="3.5"/>
+  <path d="M64 27 V42 M64 70 V85 M35 56 H50 M78 56 H93" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M67 40 C73 48 80 52 75 63 C71 72 62 75 56 68 C50 62 55 55 58 49 C58 54 62 57 63 52 C64 48 65 44 67 40 Z" fill="url(#gold)"/>
+  <circle cx="64" cy="56" r="3.2" fill="#ffe7a8"/>
+  <text x="64" y="106" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="13" letter-spacing="1.5" fill="url(#gold)">RIXUU</text>
+</svg>
